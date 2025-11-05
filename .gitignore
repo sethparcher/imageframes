@@ -1,0 +1,5 @@
+# Ignore pics folder
+pics/
+
+# Ignore gemini.html
+gemini.html

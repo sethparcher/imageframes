@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Frame Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for canvas container */
+        #canvasContainer {
+            display: inline-block;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            max-width: 100%;
+        }
+        #canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            cursor: move;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 md:p-8">
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Image Frame Tool</h1>
+
+        <!-- Two-column layout: Controls on left, Preview on right -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- LEFT COLUMN: Controls Panel -->
+            <div class="lg:col-span-1 space-y-6">
+
+                <!-- Upload Image Section -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Upload Image</h2>
+                    <input
+                        type="file"
+                        id="imageUpload"
+                        accept="image/*"
+                        class="block w-full text-sm text-gray-500
+                            file:mr-4 file:py-2 file:px-4
+                            file:rounded-full file:border-0
+                            file:text-sm file:font-semibold
+                            file:bg-blue-50 file:text-blue-700
+                            hover:file:bg-blue-100
+                            cursor-pointer"
+                    >
+                </div>
+
+                <!-- Frame/Canvas Controls Section -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Canvas Settings</h2>
+
+                    <!-- Background Color -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Background Color
+                        </label>
+                        <div class="grid grid-cols-6 gap-2 mb-2">
+                            <button class="color-btn w-full h-10 rounded border-2 border-gray-300 hover:border-gray-800 transition" data-color="#33FF00" style="background-color: #33FF00;" title="#33FF00"></button>
+                            <button class="color-btn w-full h-10 rounded border-2 border-gray-300 hover:border-gray-800 transition" data-color="#EDFFE9" style="background-color: #EDFFE9;" title="#EDFFE9"></button>
+                            <button class="color-btn w-full h-10 rounded border-2 border-gray-300 hover:border-gray-800 transition" data-color="#AFF7A3" style="background-color: #AFF7A3;" title="#AFF7A3"></button>
+                            <button class="color-btn w-full h-10 rounded border-2 border-gray-300 hover:border-gray-800 transition" data-color="#3BE067" style="background-color: #3BE067;" title="#3BE067"></button>
+                            <button class="color-btn w-full h-10 rounded border-2 border-gray-300 hover:border-gray-800 transition" data-color="#00A02B" style="background-color: #00A02B;" title="#00A02B"></button>
+                            <button class="color-btn w-full h-10 rounded border-2 border-gray-300 hover:border-gray-800 transition" data-color="#10321E" style="background-color: #10321E;" title="#10321E"></button>
+                            <button class="color-btn w-full h-10 rounded border-2 border-gray-300 hover:border-gray-800 transition" data-color="#333DFF" style="background-color: #333DFF;" title="#333DFF"></button>
+                            <button class="color-btn w-full h-10 rounded border-2 border-gray-300 hover:border-gray-800 transition" data-color="#FF00BF" style="background-color: #FF00BF;" title="#FF00BF"></button>
+                            <button class="color-btn w-full h-10 rounded border-2 border-gray-300 hover:border-gray-800 transition" data-color="#7B166E" style="background-color: #7B166E;" title="#7B166E"></button>
+                            <button class="color-btn w-full h-10 rounded border-2 border-gray-300 hover:border-gray-800 transition" data-color="#8787FF" style="background-color: #8787FF;" title="#8787FF"></button>
+                            <button class="color-btn w-full h-10 rounded border-2 border-gray-300 hover:border-gray-800 transition" data-color="#7EF8FD" style="background-color: #7EF8FD;" title="#7EF8FD"></button>
+                        </div>
+                        <div class="text-sm text-gray-600">
+                            Selected: <span id="colorValue" class="font-mono">#33FF00</span>
+                        </div>
+                    </div>
+
+                    <!-- Output Width -->
+                    <div class="mb-4">
+                        <label for="outputWidth" class="block text-sm font-medium text-gray-700 mb-2">
+                            Output Width (px)
+                        </label>
+                        <input
+                            type="number"
+                            id="outputWidth"
+                            value="1200"
+                            min="100"
+                            max="4000"
+                            step="6"
+                            class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                        >
+                        <p class="text-xs text-gray-500 mt-1">Locked to 6:4 ratio</p>
+                    </div>
+                </div>
+
+                <!-- Frame Margins Section -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Frame Margins</h2>
+
+                    <!-- Width Margin Slider -->
+                    <div class="mb-4">
+                        <label for="widthMarginSlider" class="block text-sm font-medium text-gray-700 mb-2">
+                            Width Margin: <span id="widthMarginValue" class="font-normal text-gray-600">10%</span>
+                        </label>
+                        <input
+                            type="range"
+                            id="widthMarginSlider"
+                            min="2"
+                            max="20"
+                            step="0.5"
+                            value="10"
+                            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                        >
+                        <p class="text-xs text-gray-500 mt-1">Range: 2% - 20% of width</p>
+                    </div>
+
+                    <!-- Height Margin Slider -->
+                    <div class="mb-4">
+                        <label for="heightMarginSlider" class="block text-sm font-medium text-gray-700 mb-2">
+                            Height Margin: <span id="heightMarginValue" class="font-normal text-gray-600">10%</span>
+                        </label>
+                        <input
+                            type="range"
+                            id="heightMarginSlider"
+                            min="2"
+                            max="12"
+                            step="0.5"
+                            value="10"
+                            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                        >
+                        <p class="text-xs text-gray-500 mt-1">Range: 2% - 12% of height</p>
+                    </div>
+                </div>
+
+                <!-- Image Controls Section -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Image Controls</h2>
+
+                    <!-- Scale Slider -->
+                    <div class="mb-4">
+                        <label for="scaleSlider" class="block text-sm font-medium text-gray-700 mb-2">
+                            Scale: <span id="scaleValue" class="font-normal text-gray-600">1.00</span>
+                        </label>
+                        <input
+                            type="range"
+                            id="scaleSlider"
+                            min="0.1"
+                            max="3"
+                            step="0.01"
+                            value="1"
+                            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                        >
+                    </div>
+
+                    <!-- Reset Button -->
+                    <button
+                        id="resetBtn"
+                        class="w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
+                    >
+                        Reset Position
+                    </button>
+                </div>
+
+                <!-- Export Section -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Export</h2>
+                    <button
+                        id="downloadBtn"
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200 shadow-lg"
+                    >
+                        Download as PNG
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: Canvas Preview -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Preview</h2>
+                    <div class="flex justify-center items-center bg-gray-50 rounded-lg p-4">
+                        <div id="canvasContainer">
+                            <canvas id="canvas" width="1200" height="800"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-4 text-center">
+                        Click and drag to reposition the image
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // GLOBAL STATE
+        // ========================================
+
+        // Canvas and context
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Image state
+        let uploadedImage = null;      // The Image object
+        let imageScale = 1;             // Current scale of the image
+        let imageX = 0;                 // X position of image center
+        let imageY = 0;                 // Y position of image center
+
+        // Frame margin configuration (as percentages)
+        let widthMarginPercent = 10;   // Default 10% margin on left/right
+        let heightMarginPercent = 10;  // Default 10% margin on top/bottom
+
+        // Panning state
+        let isDragging = false;         // Whether user is currently dragging
+        let dragStartX = 0;             // Mouse X position when drag started
+        let dragStartY = 0;             // Mouse Y position when drag started
+        let imageStartX = 0;            // Image X position when drag started
+        let imageStartY = 0;            // Image Y position when drag started
+
+        // Background color
+        let bgColor = '#33FF00';
+
+
+        // ========================================
+        // DOM ELEMENTS
+        // ========================================
+
+        const imageUploadInput = document.getElementById('imageUpload');
+        const colorBtns = document.querySelectorAll('.color-btn');
+        const colorValueSpan = document.getElementById('colorValue');
+        const outputWidthInput = document.getElementById('outputWidth');
+        const widthMarginSlider = document.getElementById('widthMarginSlider');
+        const widthMarginValueSpan = document.getElementById('widthMarginValue');
+        const heightMarginSlider = document.getElementById('heightMarginSlider');
+        const heightMarginValueSpan = document.getElementById('heightMarginValue');
+        const scaleSlider = document.getElementById('scaleSlider');
+        const scaleValueSpan = document.getElementById('scaleValue');
+        const resetBtn = document.getElementById('resetBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+
+        // ========================================
+        // INITIALIZATION
+        // ========================================
+
+        // Draw initial empty canvas with background color
+        draw();
+
+
+        // ========================================
+        // EVENT LISTENERS
+        // ========================================
+
+        // Image upload handler
+        imageUploadInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    uploadedImage = img;
+                    resetImagePosition();
+                    draw();
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Background color button handlers
+        colorBtns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                // Remove active state from all buttons
+                colorBtns.forEach(b => b.classList.remove('border-gray-800', 'border-4'));
+                colorBtns.forEach(b => b.classList.add('border-gray-300', 'border-2'));
+
+                // Add active state to clicked button
+                this.classList.remove('border-gray-300', 'border-2');
+                this.classList.add('border-gray-800', 'border-4');
+
+                // Update color
+                bgColor = this.getAttribute('data-color');
+                colorValueSpan.textContent = bgColor;
+                draw();
+            });
+        });
+
+        // Set initial active color button
+        colorBtns[0].classList.remove('border-gray-300', 'border-2');
+        colorBtns[0].classList.add('border-gray-800', 'border-4');
+
+        // Output width change handler - maintains 6:4 aspect ratio
+        outputWidthInput.addEventListener('input', function(e) {
+            const width = parseInt(e.target.value) || 1200;
+            // Maintain 6:4 (3:2) aspect ratio - height is always 2/3 of width
+            const height = Math.round((width * 4) / 6);
+
+            canvas.width = width;
+            canvas.height = height;
+
+            draw();
+        });
+
+        // Width margin slider handler
+        widthMarginSlider.addEventListener('input', function(e) {
+            widthMarginPercent = parseFloat(e.target.value);
+            widthMarginValueSpan.textContent = widthMarginPercent.toFixed(1) + '%';
+            draw();
+        });
+
+        // Height margin slider handler
+        heightMarginSlider.addEventListener('input', function(e) {
+            heightMarginPercent = parseFloat(e.target.value);
+            heightMarginValueSpan.textContent = heightMarginPercent.toFixed(1) + '%';
+            draw();
+        });
+
+        // Scale slider handler
+        scaleSlider.addEventListener('input', function(e) {
+            imageScale = parseFloat(e.target.value);
+            scaleValueSpan.textContent = imageScale.toFixed(2);
+            draw();
+        });
+
+        // Reset button handler
+        resetBtn.addEventListener('click', function() {
+            resetImagePosition();
+            draw();
+        });
+
+        // Download button handler
+        downloadBtn.addEventListener('click', function() {
+            // Convert canvas to blob and trigger download
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'framed-image.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 'image/png');
+        });
+
+
+        // ========================================
+        // MOUSE EVENTS FOR PANNING
+        // ========================================
+
+        // Mouse down: Start dragging
+        canvas.addEventListener('mousedown', function(e) {
+            if (!uploadedImage) return; // Only allow dragging if image is loaded
+
+            isDragging = true;
+
+            // Get mouse position relative to canvas
+            const rect = canvas.getBoundingClientRect();
+            dragStartX = e.clientX - rect.left;
+            dragStartY = e.clientY - rect.top;
+
+            // Store current image position
+            imageStartX = imageX;
+            imageStartY = imageY;
+
+            canvas.style.cursor = 'grabbing';
+        });
+
+        // Mouse move: Update image position if dragging
+        canvas.addEventListener('mousemove', function(e) {
+            if (!isDragging) return;
+
+            // Get current mouse position relative to canvas
+            const rect = canvas.getBoundingClientRect();
+            const currentX = e.clientX - rect.left;
+            const currentY = e.clientY - rect.top;
+
+            // Calculate how far the mouse has moved
+            const deltaX = currentX - dragStartX;
+            const deltaY = currentY - dragStartY;
+
+            // Update image position (accounting for canvas display scale)
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            imageX = imageStartX + (deltaX * scaleX);
+            imageY = imageStartY + (deltaY * scaleY);
+
+            // Redraw canvas with new position
+            draw();
+        });
+
+        // Mouse up: Stop dragging
+        canvas.addEventListener('mouseup', function() {
+            isDragging = false;
+            canvas.style.cursor = 'move';
+        });
+
+        // Mouse leave: Stop dragging if mouse leaves canvas
+        canvas.addEventListener('mouseleave', function() {
+            isDragging = false;
+            canvas.style.cursor = 'move';
+        });
+
+
+        // ========================================
+        // TOUCH EVENTS FOR MOBILE PANNING
+        // ========================================
+
+        // Touch start: Start dragging
+        canvas.addEventListener('touchstart', function(e) {
+            if (!uploadedImage) return;
+
+            e.preventDefault();
+            isDragging = true;
+
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            dragStartX = touch.clientX - rect.left;
+            dragStartY = touch.clientY - rect.top;
+
+            imageStartX = imageX;
+            imageStartY = imageY;
+        });
+
+        // Touch move: Update image position if dragging
+        canvas.addEventListener('touchmove', function(e) {
+            if (!isDragging) return;
+
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            const currentX = touch.clientX - rect.left;
+            const currentY = touch.clientY - rect.top;
+
+            const deltaX = currentX - dragStartX;
+            const deltaY = currentY - dragStartY;
+
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            imageX = imageStartX + (deltaX * scaleX);
+            imageY = imageStartY + (deltaY * scaleY);
+
+            draw();
+        });
+
+        // Touch end: Stop dragging
+        canvas.addEventListener('touchend', function() {
+            isDragging = false;
+        });
+
+
+        // ========================================
+        // DRAWING FUNCTION
+        // ========================================
+
+        /**
+         * Main draw function - redraws the entire canvas
+         * This is called whenever anything changes (position, scale, color, dimensions)
+         */
+        function draw() {
+            // Clear the canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Fill background with selected color
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // If no image is uploaded, we're done
+            if (!uploadedImage) return;
+
+            // Calculate the safe area bounds based on user-defined margins
+            // Width margins are applied to left and right (total margin is 2x)
+            const horizontalMarginTotal = (widthMarginPercent / 100) * canvas.width * 2;
+            const safeAreaWidth = canvas.width - horizontalMarginTotal;
+
+            // Height margins are applied to top and bottom (total margin is 2x)
+            const verticalMarginTotal = (heightMarginPercent / 100) * canvas.height * 2;
+            const safeAreaHeight = canvas.height - verticalMarginTotal;
+
+            // Calculate safe area position (centered)
+            const safeAreaX = (canvas.width - safeAreaWidth) / 2;
+            const safeAreaY = (canvas.height - safeAreaHeight) / 2;
+
+            // Save the current canvas state
+            ctx.save();
+
+            // Create a clipping region for the safe area
+            // This ensures the image never draws outside this rectangle
+            ctx.beginPath();
+            ctx.rect(safeAreaX, safeAreaY, safeAreaWidth, safeAreaHeight);
+            ctx.clip();
+
+            // Calculate the displayed size of the image
+            const displayWidth = uploadedImage.width * imageScale;
+            const displayHeight = uploadedImage.height * imageScale;
+
+            // Draw the image centered at (imageX, imageY)
+            // We subtract half the width/height to center it on the position
+            // The clip() above ensures it won't draw outside the safe area
+            ctx.drawImage(
+                uploadedImage,
+                imageX - displayWidth / 2,
+                imageY - displayHeight / 2,
+                displayWidth,
+                displayHeight
+            );
+
+            // Restore the canvas state (removes clipping)
+            ctx.restore();
+
+            // Optional: Draw a subtle border around the safe area for visual feedback
+            // Uncomment the lines below if you want to see the safe area boundary
+            // ctx.strokeStyle = 'rgba(0, 0, 0, 0.1)';
+            // ctx.lineWidth = 2;
+            // ctx.strokeRect(safeAreaX, safeAreaY, safeAreaWidth, safeAreaHeight);
+        }
+
+
+        // ========================================
+        // HELPER FUNCTIONS
+        // ========================================
+
+        /**
+         * Reset image to center of canvas with appropriate scale
+         * This is called when image is first loaded or when reset button is clicked
+         */
+        function resetImagePosition() {
+            if (!uploadedImage) return;
+
+            // Center the image in the canvas
+            imageX = canvas.width / 2;
+            imageY = canvas.height / 2;
+
+            // Calculate scale to fit image within the safe area based on current margins
+            const horizontalMarginTotal = (widthMarginPercent / 100) * canvas.width * 2;
+            const safeAreaWidth = canvas.width - horizontalMarginTotal;
+
+            const verticalMarginTotal = (heightMarginPercent / 100) * canvas.height * 2;
+            const safeAreaHeight = canvas.height - verticalMarginTotal;
+
+            const scaleX = safeAreaWidth / uploadedImage.width;
+            const scaleY = safeAreaHeight / uploadedImage.height;
+            imageScale = Math.min(scaleX, scaleY); // Fit to safe area
+
+            // Update the slider to match
+            scaleSlider.value = imageScale;
+            scaleValueSpan.textContent = imageScale.toFixed(2);
+        }
+    </script>
+</body>
+</html>
